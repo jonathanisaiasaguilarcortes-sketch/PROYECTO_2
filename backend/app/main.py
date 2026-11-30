@@ -110,7 +110,7 @@ def _get_or_404(session: Session, task_id: int) -> Task:
 @app.get("/api/health")
 def health(session: Session = Depends(get_session)):
     session.execute(text("SELECT 1"))
-    return {"status": "roto"}
+    return {"status": "ok"}
 
 
 @app.get("/api/tasks", response_model=list[TaskOut])
