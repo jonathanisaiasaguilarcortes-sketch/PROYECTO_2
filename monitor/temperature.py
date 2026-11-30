@@ -21,6 +21,14 @@ STREAM = "ec2_temperatura"
 HOST = socket.gethostname()
 
 
+def _valid(raw: str | None) -> float | None:
+    """Convierte miligrados a °C y descarta lecturas imposibles (p. ej. -273150 = sensor sin dato)."""
+    if not raw or not raw.lstrip("-").isdigit():
+        return None
+    value = int(raw) / 1000
+    return value if -40 <= value <= 150 else None
+
+
 def _read(path: str) -> str | None:
     try:
         with open(path) as fh:
@@ -32,19 +40,19 @@ def _read(path: str) -> str | None:
 def read_temperatures() -> list[dict]:
     readings = []
     for zone in glob.glob(f"{SYS}/class/thermal/thermal_zone*"):
-        raw = _read(f"{zone}/temp")
-        if raw and raw.lstrip("-").isdigit():
+        value = _valid(_read(f"{zone}/temp"))
+        if value is not None:
             readings.append({
                 "sensor": _read(f"{zone}/type") or os.path.basename(zone),
-                "temperatura_c": int(raw) / 1000,
+                "temperatura_c": value,
             })
     for hwmon in glob.glob(f"{SYS}/class/hwmon/hwmon*"):
         name = _read(f"{hwmon}/name") or os.path.basename(hwmon)
         for inp in glob.glob(f"{hwmon}/temp*_input"):
-            raw = _read(inp)
-            if raw and raw.lstrip("-").isdigit():
+            value = _valid(_read(inp))
+            if value is not None:
                 label = _read(inp.replace("_input", "_label")) or os.path.basename(inp)
-                readings.append({"sensor": f"{name}/{label}", "temperatura_c": int(raw) / 1000})
+                readings.append({"sensor": f"{name}/{label}", "temperatura_c": value})
     return readings
 
 

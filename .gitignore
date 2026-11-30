@@ -8,3 +8,4 @@ venv/
 test-results/
 reporte-pruebas.xml
 playwright-report/
+.deploy/
