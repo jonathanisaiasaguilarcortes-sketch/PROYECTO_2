@@ -85,10 +85,26 @@ A partir de ahí, cada `push` a `main` ejecuta las pruebas y, solo si pasan, des
 | `ec2_temperatura` | logs | Temperatura por sensor (`disponible=false` si el host no tiene sensores) |
 | `cicd_pipeline` | logs | Eventos `pruebas` / `despliegue`: resultado, commit, rama, usuario, enlace al run |
 | `cicd_pruebas` | logs | Resultado por prueba y cada petición: método, endpoint, status, T.R., timestamp |
+| `alertas_disparadas` | logs | Registro de cada alerta disparada |
 
 > OpenObserve convierte los nombres de campos a minúsculas (`statusCode` → `statuscode`).
 
-## Dashboards sugeridos (RF-05 / RF-06)
+## Dashboard y alertas automáticos (RF-05 / RF-06)
+
+Ambos se crean por la API de OpenObserve con los scripts del repositorio:
+
+```bash
+export O2_URL=http://<IP-EC2>:5080 O2_USER=... O2_PASSWORD=...
+python scripts/o2_dashboard.py   # dashboard "Proyecto 2 - Observabilidad" (14 paneles)
+python scripts/o2_alerts.py      # 5 alertas + destino webhook
+```
+
+Alertas creadas: `pipeline_fallido`, `errores_5xx_aplicacion`, `latencia_alta_aplicacion`,
+`cpu_alta_ec2` (> 80 %) y `ram_alta_ec2` (> 85 %). El destino es un webhook hacia el propio
+OpenObserve (stream `alertas_disparadas`), visible en el último panel del dashboard. Se puede
+agregar un destino de Slack o correo desde *Alerts → Destinations*.
+
+## Consultas usadas en los paneles
 
 **Servidor EC2** (paneles de métricas en PromQL):
 
