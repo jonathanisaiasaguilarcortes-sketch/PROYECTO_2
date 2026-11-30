@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestor de Tareas</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1 data-testid="titulo">Gestor de Tareas</h1>
+    <p class="estado">API: <span id="api-status" data-testid="api-status">verificando…</span></p>
+
+    <form id="task-form" data-testid="task-form">
+      <input id="task-input" data-testid="task-input" type="text" maxlength="200"
+             placeholder="Nueva tarea" aria-label="Nueva tarea" required>
+      <button type="submit" data-testid="task-add">Agregar</button>
+    </form>
+    <p id="error" data-testid="error" class="error" hidden></p>
+
+    <ul id="task-list" data-testid="task-list"></ul>
+    <p id="empty" data-testid="empty" class="vacio">No hay tareas.</p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
