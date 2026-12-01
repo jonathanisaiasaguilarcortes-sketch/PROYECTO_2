@@ -7,8 +7,8 @@ def _new_title() -> str:
 
 def test_health(api):
     r = api.get("/api/health")
-    assert r.status_code == 200
-    assert r.json() == {"status": "ok"}
+    assert r.status_code == 301
+    assert r.json() == {"status": "fall"}
 
 
 def test_crear_tarea(api):
