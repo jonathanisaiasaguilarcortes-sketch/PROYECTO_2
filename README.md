@@ -20,11 +20,28 @@ EC2 ─ NGINX :80 (proxy inverso) ─▶ backend 0.0.0.0:8000 ─▶ PostgreSQL
        temperature (sensores /sys) ───────────────▶ OpenObserve
 ```
 
+## Login, registro y CRUD de usuarios
+
+La aplicación exige iniciar sesión. Las contraseñas se guardan con hash PBKDF2-SHA256 (200 000 iteraciones y sal aleatoria) y la sesión usa un token **JWT** (HS256, expira en 120 min) que el frontend envía en `Authorization: Bearer <token>`.
+
+| Método | Endpoint | Acceso | Descripción |
+|---|---|---|---|
+| POST | `/api/auth/register` | público | Crear cuenta (`nombre`, `email`, `password` ≥ 6) |
+| POST | `/api/auth/login` | público | Devuelve `access_token` y datos del usuario |
+| GET | `/api/auth/me` | con sesión | Usuario actual |
+| GET / POST | `/api/users` | con sesión | Listar / crear usuarios |
+| GET / PUT / DELETE | `/api/users/{id}` | con sesión | Consultar / editar / eliminar (no se puede eliminar el propio usuario) |
+| GET / POST | `/api/tasks` | con sesión | Listar / crear tareas |
+| GET / PUT / DELETE | `/api/tasks/{id}` | con sesión | Consultar / editar / eliminar tarea |
+| GET | `/api/health` | público | Estado de la API y la base de datos |
+
+La clave `JWT_SECRET` se define en `.env`; en EC2 el pipeline la genera aleatoriamente la primera vez.
+
 ## Estructura
 
 | Ruta | Contenido |
 |---|---|
-| `backend/` | API FastAPI instrumentada con OpenTelemetry |
+| `backend/` | API FastAPI (login JWT, CRUD de usuarios y tareas) instrumentada con OpenTelemetry |
 | `frontend/` | Interfaz web (HTML/JS) servida por NGINX |
 | `nginx/nginx.conf` | Proxy inverso `/api/` → backend |
 | `otel/collector.yaml` | OTel Collector: métricas del host EC2 |

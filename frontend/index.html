@@ -11,15 +11,90 @@
     <h1 data-testid="titulo">Gestor de Tareas</h1>
     <p class="estado">API: <span id="api-status" data-testid="api-status">verificando…</span></p>
 
-    <form id="task-form" data-testid="task-form">
-      <input id="task-input" data-testid="task-input" type="text" maxlength="200"
-             placeholder="Nueva tarea" aria-label="Nueva tarea" required>
-      <button type="submit" data-testid="task-add">Agregar</button>
-    </form>
-    <p id="error" data-testid="error" class="error" hidden></p>
+    <!-- ============ Acceso: iniciar sesión / registrarse ============ -->
+    <section id="auth-view" data-testid="auth-view">
+      <div class="tabs">
+        <button type="button" class="tab activa" id="tab-login" data-testid="tab-login">Iniciar sesión</button>
+        <button type="button" class="tab" id="tab-register" data-testid="tab-register">Registrarse</button>
+      </div>
 
-    <ul id="task-list" data-testid="task-list"></ul>
-    <p id="empty" data-testid="empty" class="vacio">No hay tareas.</p>
+      <form id="login-form" data-testid="login-form" class="vertical">
+        <label>Correo
+          <input id="login-email" data-testid="login-email" type="email" autocomplete="username" required>
+        </label>
+        <label>Contraseña
+          <input id="login-password" data-testid="login-password" type="password" autocomplete="current-password" required>
+        </label>
+        <button type="submit" data-testid="login-submit">Entrar</button>
+      </form>
+
+      <form id="register-form" data-testid="register-form" class="vertical" hidden>
+        <label>Nombre
+          <input id="register-nombre" data-testid="register-nombre" type="text" minlength="2" maxlength="100" required>
+        </label>
+        <label>Correo
+          <input id="register-email" data-testid="register-email" type="email" maxlength="150" required>
+        </label>
+        <label>Contraseña (mínimo 6 caracteres)
+          <input id="register-password" data-testid="register-password" type="password" minlength="6" maxlength="128" autocomplete="new-password" required>
+        </label>
+        <button type="submit" data-testid="register-submit">Crear cuenta</button>
+      </form>
+
+      <p id="auth-msg" data-testid="auth-msg" class="mensaje" hidden></p>
+    </section>
+
+    <!-- ============ Aplicación (requiere sesión) ============ -->
+    <section id="app-view" data-testid="app-view" hidden>
+      <div class="barra">
+        <span>Sesión: <strong id="user-name" data-testid="user-name"></strong></span>
+        <button type="button" id="logout" data-testid="logout" class="secundario">Cerrar sesión</button>
+      </div>
+
+      <nav class="tabs">
+        <button type="button" class="tab activa" id="nav-tareas" data-testid="nav-tareas">Tareas</button>
+        <button type="button" class="tab" id="nav-usuarios" data-testid="nav-usuarios">Usuarios</button>
+      </nav>
+
+      <p id="error" data-testid="error" class="error" hidden></p>
+
+      <!-- Tareas -->
+      <div id="tareas-view" data-testid="tareas-view">
+        <form id="task-form" data-testid="task-form">
+          <input id="task-input" data-testid="task-input" type="text" maxlength="200"
+                 placeholder="Nueva tarea" aria-label="Nueva tarea" required>
+          <button type="submit" data-testid="task-add">Agregar</button>
+        </form>
+        <ul id="task-list" data-testid="task-list"></ul>
+        <p id="empty" data-testid="empty" class="vacio">No hay tareas.</p>
+      </div>
+
+      <!-- Usuarios (CRUD) -->
+      <div id="usuarios-view" data-testid="usuarios-view" hidden>
+        <form id="user-form" data-testid="user-form" class="vertical caja">
+          <h2 id="user-form-title" data-testid="user-form-title">Nuevo usuario</h2>
+          <input type="hidden" id="user-id">
+          <label>Nombre
+            <input id="user-nombre" data-testid="user-nombre" type="text" minlength="2" maxlength="100" required>
+          </label>
+          <label>Correo
+            <input id="user-email" data-testid="user-email" type="email" maxlength="150" required>
+          </label>
+          <label><span id="user-password-label">Contraseña</span>
+            <input id="user-password" data-testid="user-password" type="password" minlength="6" maxlength="128" autocomplete="new-password">
+          </label>
+          <div class="acciones">
+            <button type="submit" data-testid="user-save">Guardar</button>
+            <button type="button" id="user-cancel" data-testid="user-cancel" class="secundario" hidden>Cancelar</button>
+          </div>
+        </form>
+
+        <table data-testid="user-table">
+          <thead><tr><th>ID</th><th>Nombre</th><th>Correo</th><th></th></tr></thead>
+          <tbody id="user-list" data-testid="user-list"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
   <script src="app.js"></script>
 </body>

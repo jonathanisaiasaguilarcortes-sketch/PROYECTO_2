@@ -95,6 +95,8 @@ jobs:
             cd ~/app
             git fetch origin main
             git reset --hard origin/main
+            # Clave de firma JWT del login: se genera una sola vez en el servidor
+            grep -q '^JWT_SECRET=' .env || echo "JWT_SECRET=$(openssl rand -hex 32)" >> .env
             export APP_VERSION=${{ github.sha }}
             docker compose --profile monitoring up -d --build --remove-orphans
             docker image prune -f

@@ -27,6 +27,7 @@ services:
       O2_USER: ${O2_USER}
       O2_PASSWORD: ${O2_PASSWORD}
       SERVICE_NAME: tareas-backend
+      JWT_SECRET: ${JWT_SECRET:-clave-de-desarrollo-cambiar}
       APP_VERSION: ${APP_VERSION:-dev}
     expose:
       - "8000"

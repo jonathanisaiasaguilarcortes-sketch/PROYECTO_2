@@ -6,6 +6,7 @@ si existe O2_URL, se envía todo a OpenObserve junto con commit, rama y usuario.
 """
 import os
 import time
+import uuid
 from datetime import datetime, timezone
 
 import pytest
@@ -60,15 +61,63 @@ def app_url() -> str:
 
 
 @pytest.fixture(scope="session")
-def _api_session():
+def credenciales() -> dict:
+    """Usuario de prueba único por ejecución (se registra al iniciar la sesión)."""
+    sufijo = uuid.uuid4().hex[:8]
+    return {
+        "nombre": f"Usuario Pruebas {sufijo}",
+        "email": f"pruebas_{sufijo}@test.local",
+        "password": "Clave.Prueba1",
+    }
+
+
+@pytest.fixture(scope="session")
+def _api_session(credenciales):
+    """Sesión HTTP autenticada con el token JWT del usuario de prueba."""
+    with RecordingSession() as s:
+        s.current_test = "setup:registro_y_login"
+        r = s.post("/api/auth/register", json=credenciales)
+        assert r.status_code == 201, r.text
+        r = s.post(
+            "/api/auth/login",
+            json={"email": credenciales["email"], "password": credenciales["password"]},
+        )
+        assert r.status_code == 200, r.text
+        s.headers["Authorization"] = f"Bearer {r.json()['access_token']}"
+        yield s
+
+
+@pytest.fixture(scope="session")
+def _anon_session():
     with RecordingSession() as s:
         yield s
 
 
 @pytest.fixture
 def api(_api_session, request):
+    """Cliente HTTP con sesión iniciada."""
     _api_session.current_test = request.node.nodeid
     return _api_session
+
+
+@pytest.fixture
+def anon_api(_anon_session, request):
+    """Cliente HTTP sin token (para probar que se exige login)."""
+    _anon_session.current_test = request.node.nodeid
+    return _anon_session
+
+
+@pytest.fixture
+def logged_page(page, app_url, credenciales, _api_session):
+    """Página de Playwright con la sesión ya iniciada desde el formulario de login."""
+    from playwright.sync_api import expect
+
+    page.goto(app_url)
+    page.get_by_test_id("login-email").fill(credenciales["email"])
+    page.get_by_test_id("login-password").fill(credenciales["password"])
+    page.get_by_test_id("login-submit").click()
+    expect(page.get_by_test_id("app-view")).to_be_visible()
+    return page
 
 
 @pytest.fixture(autouse=True)

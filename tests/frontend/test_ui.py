@@ -1,3 +1,4 @@
+"""Pruebas de interfaz de las tareas (requieren sesión iniciada)."""
 import uuid
 
 from playwright.sync_api import Page, expect
@@ -20,26 +21,24 @@ def test_pagina_carga_y_api_en_linea(page: Page, app_url):
     expect(page.get_by_test_id("api-status")).to_have_text("en línea")
 
 
-def test_agregar_tarea(page: Page, app_url):
+def test_agregar_tarea(logged_page: Page):
     title = f"Tarea UI {uuid.uuid4().hex[:8]}"
-    page.goto(app_url)
-    _add(page, title)
-    expect(page.get_by_test_id("task-input")).to_have_value("")
+    _add(logged_page, title)
+    expect(logged_page.get_by_test_id("task-input")).to_have_value("")
 
 
-def test_marcar_tarea_como_hecha(page: Page, app_url):
+def test_marcar_tarea_como_hecha(logged_page: Page):
+    page = logged_page
     title = f"Tarea UI {uuid.uuid4().hex[:8]}"
-    page.goto(app_url)
     _add(page, title)
     _item(page, title).get_by_test_id("task-toggle").check()
     expect(_item(page, title)).to_have_class("hecha")
-    page.reload()
+    page.reload()  # la sesión se conserva tras recargar
     expect(_item(page, title).get_by_test_id("task-toggle")).to_be_checked()
 
 
-def test_eliminar_tarea(page: Page, app_url):
+def test_eliminar_tarea(logged_page: Page):
     title = f"Tarea UI {uuid.uuid4().hex[:8]}"
-    page.goto(app_url)
-    _add(page, title)
-    _item(page, title).get_by_test_id("task-delete").click()
-    expect(_item(page, title)).to_have_count(0)
+    _add(logged_page, title)
+    _item(logged_page, title).get_by_test_id("task-delete").click()
+    expect(_item(logged_page, title)).to_have_count(0)
